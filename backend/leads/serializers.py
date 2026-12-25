@@ -24,7 +24,7 @@ class LeadSerializer(serializers.ModelSerializer):
                     "required": CONTACT,
                     "blank": CONTACT,
                     "min_length": CONTACT,
-                    "max_length": "Aloqa ma'lumoti 100 ta belgidan oshmasin.",
+                    "max_length": "Aloqa maʼlumoti 100 ta belgidan oshmasin.",
                 },
             },
             "message": {

@@ -49,6 +49,17 @@ class SiteTests(TestCase):
             self.client.get("/api/services/tayyor-emas/").status_code, 404
         )
 
+    def test_sitemap_lists_only_public_pages(self):
+        make_post("Ochiq")
+        make_post("Qoralama", is_published=False)
+        make_post("Ertaga", published_at=timezone.now() + timedelta(days=1))
+        Service.objects.create(title="Bor", summary="x", is_published=True)
+        Service.objects.create(title="Yoq", summary="x")
+        sitemap = self.client.get("/api/sitemap/").json()
+        self.assertEqual(sitemap["services"], ["bor"])
+        self.assertEqual([p["slug"] for p in sitemap["posts"]], ["ochiq"])
+        self.assertIn("updated_at", sitemap["posts"][0])
+
     def test_published_service(self):
         Service.objects.create(
             title="Server sozlash", summary="x", body="**Matn**", is_published=True
@@ -102,9 +113,18 @@ class PostTests(TestCase):
         self.assertEqual(self.titles(), ["Maqola"])
 
     def test_headings_in_body_start_below_page_title(self):
-        post = make_post(body="# Bo'lim")
-        html = self.client.get(f"/api/posts/{post.slug}/").json()["body_html"]
-        self.assertIn("<h2>Bo'lim</h2>", html)
+        # Muallif qaysi darajadan boshlasa ham, maqola bo'limlari <h2> bo'ladi.
+        cases = {
+            "# A\n\n## B": ("<h2>A</h2>", "<h3>B</h3>"),
+            "## A\n\n### B": ("<h2>A</h2>", "<h3>B</h3>"),
+            "### B\n\n## A": ("<h3>B</h3>", "<h2>A</h2>"),
+            "```\n<h1>x</h1>\n```\n\n## A": ("&lt;h1&gt;x&lt;/h1&gt;", "<h2>A</h2>"),
+        }
+        for body, expected in cases.items():
+            post = make_post(body=body)
+            html = self.client.get(f"/api/posts/{post.slug}/").json()["body_html"]
+            for part in expected:
+                self.assertIn(part, html)
 
     def test_cyrillic_and_duplicate_titles_get_unique_slugs(self):
         self.assertEqual(make_post("Ўзбек шрифти").slug, "ozbek-shrifti")

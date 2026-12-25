@@ -1,5 +1,7 @@
 """O'zbekcha matn bilan ishlash: qidiruv, manzil (slug) va Markdown."""
 
+import re
+
 import markdown
 import nh3
 from django.utils.text import slugify
@@ -41,10 +43,13 @@ def unique_slug(instance, source: str, fallback: str) -> str:
 
 def render_markdown(text: str) -> str:
     """Markdown'ni xavfsiz HTML'ga aylantiradi."""
-    html = markdown.markdown(
-        text,
-        extensions=["fenced_code", "tables", "sane_lists", "toc"],
-        # Sahifa sarlavhasi <h1>, shuning uchun matndagi "#" <h2> dan boshlanadi.
-        extension_configs={"toc": {"baselevel": 2, "marker": ""}},
-    )
-    return nh3.clean(html)
+    html = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists"])
+    return _start_headings_at_h2(nh3.clean(html))
+
+
+def _start_headings_at_h2(html: str) -> str:
+    """Sahifa sarlavhasi <h1>, shuning uchun matndagi eng katta sarlavha <h2>."""
+    heading = re.compile(r"(</?h)([1-6])(?=[ >])")
+    levels = [int(level) for _, level in heading.findall(html)]
+    shift = 2 - min(levels, default=2)
+    return heading.sub(lambda m: f"{m[1]}{min(6, int(m[2]) + shift)}", html)

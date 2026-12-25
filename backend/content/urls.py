@@ -9,4 +9,5 @@ urlpatterns = [
     path("posts/", views.post_list),
     path("posts/<slug:slug>/", views.post_detail),
     path("tags/", views.tag_list),
+    path("sitemap/", views.sitemap),
 ]

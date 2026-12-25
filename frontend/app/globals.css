@@ -1,0 +1,714 @@
+/* Ranglar atlas bo'yoqlaridan: paxta, nil, anor, za'faron. */
+:root {
+  --paxta: #ffffff;
+  --nil: #1f2c80;
+  --anor: #c4183f;
+  --anor-toq: #a01032;
+  --zafaron: #f7b518;
+  --matn: #1b2352;
+  --sokin: #56608c;
+  --chiziq: #d5daee;
+  --och: #f0f3fc;
+
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --wrap: 80rem;
+  --gap: clamp(3.5rem, 8vw, 7rem);
+  --sans: var(--font-body), system-ui, sans-serif;
+  --display: var(--font-display), system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  overflow-x: clip;
+  background: var(--paxta);
+  color: var(--matn);
+  font: 400 1.125rem/1.6 var(--sans);
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--nil);
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.6rem + 3.9vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: var(--anor);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--anor-toq);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--nil);
+  outline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* Umumiy qismlar */
+
+.wrap {
+  width: 100%;
+  max-width: calc(var(--wrap) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -4rem;
+  z-index: 2;
+  padding: 0.5rem 1rem;
+  background: var(--nil);
+  color: var(--paxta);
+}
+
+.skip:focus {
+  top: 0.5rem;
+  color: var(--paxta);
+}
+
+.button {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 3px;
+  background: var(--anor);
+  color: var(--paxta);
+  font: 600 1.0625rem/1.4 var(--sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--anor-toq);
+  color: var(--paxta);
+}
+
+.button:disabled {
+  background: var(--sokin);
+  cursor: progress;
+}
+
+.lead {
+  max-width: 38rem;
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.375rem);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.75rem;
+}
+
+.cloth {
+  display: block;
+  object-fit: cover;
+}
+
+/* Sarlavha qismi */
+
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem clamp(1.5rem, 3vw, 3rem);
+  padding-block: 1.25rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--nil);
+  font: 800 1.5rem/1 var(--display);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--nil);
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem clamp(0.75rem, 3.6vw, 1.5rem);
+}
+
+.nav a {
+  padding-block: 0.375rem;
+  color: var(--matn);
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.0625rem);
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--anor);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+
+/* Bosh sahifa */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-top: clamp(1.5rem, 5vw, 3rem);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.75rem;
+}
+
+.hero-note {
+  max-width: 26rem;
+  color: var(--sokin);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.hero-cloth {
+  width: calc(100% + 2 * var(--gutter));
+  max-width: none;
+  height: min(62vw, 26rem);
+  margin-inline: calc(-1 * var(--gutter));
+}
+
+/* Keng ekranda mato oynaning o'ng chetidan yuqorigacha osilib turadi. */
+@media (min-width: 72rem) {
+  .hero {
+    min-height: min(46rem, calc(100svh - 5rem));
+    padding-top: clamp(3rem, 9vh, 6rem);
+  }
+
+  .hero-text {
+    flex: 1;
+    width: 54%;
+    padding-bottom: 1rem;
+  }
+
+  .hero-note {
+    margin-top: auto;
+  }
+
+  .hero-cloth {
+    position: absolute;
+    top: -5rem;
+    bottom: 0;
+    left: 58%;
+    width: calc(42% + max(0px, (100vw - var(--wrap)) / 2 - var(--gutter)));
+    height: calc(100% + 5rem);
+    margin: 0;
+  }
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.75rem, 3vw, 2.75rem);
+  padding-top: var(--gap);
+}
+
+/* Xizmatlar */
+
+.service {
+  position: relative;
+  display: grid;
+  gap: 0.5rem 3rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--chiziq);
+}
+
+.service-title {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2.125rem);
+  line-height: 1.1;
+}
+
+.service-title a,
+.post-title a {
+  color: var(--nil);
+  text-decoration: none;
+}
+
+/* Butun qatorni bosish mumkin, havola esa bitta qoladi. */
+.service-title a::after,
+.post-title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.service:hover .service-title a,
+.post:hover .post-title a {
+  text-decoration: underline;
+  text-decoration-color: var(--anor);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.15em;
+}
+
+@media (min-width: 48rem) {
+  .service {
+    grid-template-columns: 5fr 7fr;
+    align-items: baseline;
+  }
+}
+
+/* Maqolalar */
+
+.posts {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.post {
+  position: relative;
+}
+
+.post-title {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.5rem, 1.4rem + 0.5vw, 1.8125rem);
+  line-height: 1.12;
+}
+
+.posts-grid .cloth {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .posts-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}
+
+.posts-list .post {
+  display: grid;
+  gap: 1rem;
+}
+
+.posts-list .cloth {
+  width: 100%;
+  height: 8rem;
+}
+
+@media (min-width: 40rem) {
+  .posts-list .post {
+    grid-template-columns: 13rem 1fr;
+    gap: 2rem;
+  }
+
+  .posts-list .cloth {
+    height: 100%;
+    min-height: 8.5rem;
+  }
+
+  .posts-list .post > div {
+    max-width: 42rem;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.75rem;
+  color: var(--sokin);
+  font-size: 1rem;
+}
+
+.meta a {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ichki sahifalar */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.75rem;
+  padding-top: clamp(2rem, 6vw, 4.5rem);
+}
+
+.page > h1 {
+  max-width: 15ch;
+}
+
+article.page > h1,
+article .page > h1 {
+  max-width: 22ch;
+  font-size: clamp(2.25rem, 1.6rem + 2.8vw, 4rem);
+}
+
+.page > .posts,
+.page > .services {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.band {
+  width: 100%;
+  height: clamp(7rem, 16vw, 15rem);
+}
+
+.band + .page .meta {
+  margin-top: 0;
+}
+
+.filters {
+  display: grid;
+  gap: 1.25rem;
+  width: 100%;
+}
+
+.search {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 34rem;
+}
+
+.search input[type="search"] {
+  flex: 1;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tags a {
+  padding: 0.25rem 0.875rem;
+  border-radius: 3px;
+  background: var(--och);
+  color: var(--nil);
+  text-decoration: none;
+}
+
+.tags a:hover {
+  text-decoration: underline;
+}
+
+.tags a[aria-current] {
+  background: var(--nil);
+  color: var(--paxta);
+}
+
+.found {
+  color: var(--sokin);
+}
+
+.pages {
+  display: flex;
+  gap: 1.5rem;
+}
+
+/* Maqola matni */
+
+.prose {
+  width: 100%;
+  max-width: 42rem;
+  overflow-wrap: break-word;
+}
+
+.prose > * {
+  margin: 0;
+}
+
+.prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.prose h2 {
+  margin-top: 3rem;
+  font-size: clamp(1.625rem, 1.5rem + 0.6vw, 2rem);
+  line-height: 1.12;
+}
+
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  margin-top: 2.25rem;
+  color: var(--nil);
+  font: 700 1.25rem/1.3 var(--sans);
+  letter-spacing: 0;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5rem;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+.prose li::marker {
+  color: var(--anor);
+  font-variant-numeric: normal;
+}
+
+.prose blockquote {
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--zafaron);
+}
+
+.prose code {
+  padding: 0.1em 0.35em;
+  border-radius: 3px;
+  background: var(--och);
+  font: 0.9em/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+}
+
+.prose pre {
+  padding: 1.125rem 1.25rem;
+  border-radius: 3px;
+  overflow-x: auto;
+  background: var(--och);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.5rem 1.25rem 0.5rem 0;
+  border-bottom: 1px solid var(--chiziq);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose td code {
+  white-space: nowrap;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--chiziq);
+}
+
+.prose img {
+  height: auto;
+}
+
+/* Ariza */
+
+.contact-grid {
+  display: grid;
+  gap: 3rem;
+  width: 100%;
+}
+
+@media (min-width: 60rem) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 36rem) 1fr;
+    gap: 6rem;
+  }
+}
+
+.form {
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  width: 100%;
+}
+
+label {
+  font-weight: 600;
+}
+
+input:not([type="hidden"]),
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.875rem;
+  border: 1.5px solid #7d86ad;
+  border-radius: 3px;
+  background: var(--paxta);
+  color: var(--matn);
+  font: inherit;
+}
+
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--sokin);
+  opacity: 1;
+}
+
+[aria-invalid="true"] {
+  border-color: var(--anor);
+}
+
+.problem {
+  color: var(--anor);
+  font-weight: 600;
+}
+
+.trap {
+  position: absolute;
+  left: -100vw;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contacts {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.contacts dt {
+  color: var(--sokin);
+  font-size: 1rem;
+}
+
+.contacts dd {
+  margin: 0;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+/* Pastki qism */
+
+.footer {
+  margin-top: var(--gap);
+  padding-block: clamp(3rem, 6vw, 5rem) 2rem;
+  background: var(--nil);
+  color: var(--paxta);
+}
+
+.footer-grid {
+  display: grid;
+  gap: 3rem;
+}
+
+.footer h2 {
+  max-width: 14ch;
+  margin-bottom: 1.75rem;
+  color: inherit;
+}
+
+.footer a:not(.button) {
+  color: inherit;
+}
+
+.footer .nav a:hover,
+.footer .nav a[aria-current] {
+  text-decoration-color: var(--zafaron);
+}
+
+.footer .contacts dt {
+  color: #c3cbf2;
+}
+
+/* Ariza sahifasida forma va kontaktlar shundoq ham bor, pastda takrorlanmaydi. */
+main:has(.contact-grid) + .footer :is(.footer-lead, .contacts) {
+  display: none;
+}
+
+.footer :focus-visible {
+  outline-color: var(--zafaron);
+}
+
+@media (min-width: 48rem) {
+  .footer-grid {
+    grid-template-columns: 1fr auto;
+  }
+
+  .footer-nav {
+    grid-column: 1 / -1;
+  }
+}

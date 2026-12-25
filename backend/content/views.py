@@ -61,3 +61,14 @@ def post_detail(request, slug):
 def tag_list(request):
     tags = Tag.objects.filter(posts__in=Post.objects.published()).distinct()
     return Response(TagSerializer(tags, many=True).data)
+
+
+@api_view()
+def sitemap(request):
+    """Barcha ochiq sahifalar bitta so'rovda, sitemap.xml uchun."""
+    return Response(
+        {
+            "services": Service.objects.published().values_list("slug", flat=True),
+            "posts": Post.objects.published().values("slug", "updated_at"),
+        }
+    )
