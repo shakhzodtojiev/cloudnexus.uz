@@ -1,0 +1,21 @@
+# SITE_URL "https://" bilan boshlansa, Caddy sertifikatni o'zi oladi va yangilaydi.
+{$SITE_URL} {
+	encode zstd gzip
+
+	header {
+		?X-Content-Type-Options nosniff
+		?X-Frame-Options DENY
+		?Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	# Django faqat admin panel uchun ochiq, API tashqaridan ko'rinmaydi.
+	@django path /admin /admin/* /static/*
+	handle @django {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}

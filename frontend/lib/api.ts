@@ -107,6 +107,9 @@ export function createLead(lead: Lead): Promise<Response> {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(lead),
+    // Ariza saqlangach backend Telegram javobini kutadi. Erta uzib qo'yilsa,
+    // saqlangan ariza mijozga "yuborilmadi" bo'lib ko'rinadi.
+    signal: AbortSignal.timeout(30_000),
   });
 }
 

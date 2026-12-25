@@ -219,6 +219,8 @@ __marimo__/
 
 # Cloud Nexus
 backend/staticfiles/
+# Zaxira nusxada mijozlar ma'lumoti bor
+*.dump
 .superpowers/
 node_modules/
 .next/

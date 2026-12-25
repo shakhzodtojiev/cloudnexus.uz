@@ -8,7 +8,12 @@ from config.text import render_markdown
 from .models import Post, Service, SiteSettings, Tag
 
 
-class PreviewMixin:
+class WritingAdmin(admin.ModelAdmin):
+    class Media:
+        css = {"all": ["content/admin.css"]}
+
+
+class PreviewAdmin(WritingAdmin):
     """Saqlangan matn saytda qanday chiqishini tahrirlash sahifasida ko'rsatadi."""
 
     readonly_fields = ["preview"]
@@ -20,7 +25,7 @@ class PreviewMixin:
 
 
 @admin.register(Post)
-class PostAdmin(PreviewMixin, admin.ModelAdmin):
+class PostAdmin(PreviewAdmin):
     fields = [
         "title",
         "summary",
@@ -41,7 +46,7 @@ class PostAdmin(PreviewMixin, admin.ModelAdmin):
 
 
 @admin.register(Service)
-class ServiceAdmin(PreviewMixin, admin.ModelAdmin):
+class ServiceAdmin(PreviewAdmin):
     fields = ["title", "summary", "body", "preview", "order", "is_published", "slug"]
     list_display = ["title", "order", "is_published"]
     list_editable = ["order"]
@@ -56,7 +61,7 @@ class TagAdmin(admin.ModelAdmin):
 
 
 @admin.register(SiteSettings)
-class SiteSettingsAdmin(admin.ModelAdmin):
+class SiteSettingsAdmin(WritingAdmin):
     def has_add_permission(self, request):
         return False
 

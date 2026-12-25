@@ -9,7 +9,8 @@ from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
-TIMEOUT = 5  # soniya: mijoz forma javobini shundan uzoq kutmasin
+# Soniya, tarmoqning har bir qadami uchun: mijoz shu vaqt forma javobini kutadi.
+TIMEOUT = 5
 
 
 def notify(lead) -> bool:

@@ -44,7 +44,9 @@ def unique_slug(instance, source: str, fallback: str) -> str:
 def render_markdown(text: str) -> str:
     """Markdown'ni xavfsiz HTML'ga aylantiradi."""
     html = markdown.markdown(text, extensions=["fenced_code", "tables", "sane_lists"])
-    return _start_headings_at_h2(nh3.clean(html))
+    # Uzun kod qatori yon tomonga suriladi, klaviatura bilan ham surilsin.
+    html = nh3.clean(html, set_tag_attribute_values={"pre": {"tabindex": "0"}})
+    return _start_headings_at_h2(html)
 
 
 def _start_headings_at_h2(html: str) -> str:

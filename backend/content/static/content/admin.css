@@ -1,0 +1,57 @@
+/* Maqola yozish qulay bo'lishi uchun: keng maydon va saytga o'xshash ko'rinish. */
+#id_title,
+#id_summary,
+#id_body,
+#id_about {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 760px;
+}
+
+#id_body,
+#id_about {
+  height: 480px;
+  font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace;
+}
+
+.field-preview .readonly {
+  max-width: 672px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.field-preview .readonly :is(h2, h3, h4) {
+  margin: 1.5em 0 0.5em;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.field-preview .readonly h2 {
+  font-size: 24px;
+}
+
+.field-preview .readonly :is(h3, h4) {
+  font-size: 18px;
+}
+
+.field-preview .readonly :is(ul, ol) {
+  margin: 1em 0;
+  padding-left: 24px;
+}
+
+.field-preview .readonly ul li {
+  list-style: disc;
+}
+
+.field-preview .readonly ol li {
+  list-style: decimal;
+}
+
+.field-preview .readonly pre {
+  padding: 12px;
+  overflow-x: auto;
+  background: var(--darkened-bg);
+}

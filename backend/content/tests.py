@@ -141,7 +141,12 @@ class PostTests(TestCase):
         )
         html = self.client.get(f"/api/posts/{post.slug}/").json()["body_html"]
         self.assertNotIn("script", html)
-        self.assertIn("<pre><code>ls", html)
+        self.assertIn("<code>ls", html)
+
+    def test_long_code_can_be_scrolled_with_keyboard(self):
+        post = make_post(body="```\nls\n```")
+        html = self.client.get(f"/api/posts/{post.slug}/").json()["body_html"]
+        self.assertIn('<pre tabindex="0"><code>ls', html)
 
     def test_tag_filter(self):
         tag = Tag.objects.create(name="Linux")

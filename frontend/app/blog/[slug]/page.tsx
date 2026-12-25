@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -10,7 +10,10 @@ import { uz } from "@/lib/uz";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(
+  { params }: Props,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
   const post = await getPost((await params).slug);
   if (!post) notFound();
   return {
@@ -18,6 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: post.summary,
     alternates: { canonical: `/blog/${post.slug}` },
     openGraph: {
+      // openGraph to'liq almashtiriladi, umumiy rasm ota sahifadan olinadi.
+      images: (await parent).openGraph?.images,
       type: "article",
       siteName: uz.brand,
       locale: "uz_UZ",
