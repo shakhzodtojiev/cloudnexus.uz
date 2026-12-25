@@ -216,3 +216,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Cloud Nexus
+backend/staticfiles/
+.superpowers/
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+# Yuqoridagi Python shabloni "lib/" ni yashiradi, frontend kodi esa kerak.
+!frontend/lib/
