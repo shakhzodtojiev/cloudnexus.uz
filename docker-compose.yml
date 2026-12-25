@@ -68,6 +68,14 @@ services:
     depends_on:
       frontend:
         condition: service_healthy
+    healthcheck:
+      # Caddy'ning ichki manzili: sozlamalari to'liq yuklangandan keyin javob beradi.
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+      start_interval: 1s
 
 volumes:
   db:

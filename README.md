@@ -63,6 +63,8 @@ Telegram ishlamay qolsa ham ariza bazada saqlanadi. Uni admin panelda "Telegram'
 
 Kamida 2 GB xotirali Linux server kerak: sayt serverning o'zida yig'iladi.
 
+Serverda allaqachon nginx va boshqa saytlar ishlayotgan bo'lsa, quyidagi [alohida bo'limga](#serverda-nginx-va-boshqa-saytlar-bolsa) o'ting.
+
 1. Domenning A yozuvini server IP manziliga yo'naltiring, 80 va 443-portlarni oching.
 2. Serverda repozitoriyni klonlab, yuqoridagidek `.env` yarating va unda `SITE_URL=https://cloudnexus.uz` deb yozing.
 3. Saytni ko'taring va admin foydalanuvchi yarating (buyruqlar yuqorida). Sertifikatni Caddy o'zi oladi va yangilaydi.
@@ -82,6 +84,49 @@ Yangilash (`Caddyfile` o'zgargan bo'lsa ham shu buyruq yetadi):
 ```bash
 git pull && docker compose up -d --build --wait && docker compose restart caddy
 ```
+
+### Serverda nginx va boshqa saytlar bo'lsa
+
+Bu holda 80 va 443-portlar band. Sayt server ichidagi 8200-portda turadi, HTTPS bilan sertifikatni serverdagi nginx va certbot ta'minlaydi. Hammasini `ops/server.sh` bajaradi. U nginx'ga faqat bitta fayl qo'shadi, boshqa saytlarga tegmaydi.
+
+1. Domenning `@` va `www` nomlariga server IP manzili bilan A yozuvi qo'shing.
+2. Serverda `sudo` huquqi bor foydalanuvchi bilan kodni yuklab oling va skriptni ishga tushiring:
+
+```bash
+sudo install -d -o "$USER" /var/www/cloudnexus.uz
+```
+
+```bash
+git clone https://github.com/shakhzodtojiev/cloudnexus.uz.git /var/www/cloudnexus.uz
+```
+
+```bash
+bash /var/www/cloudnexus.uz/ops/server.sh
+```
+
+3. Admin panel uchun foydalanuvchi yarating:
+
+```bash
+cd /var/www/cloudnexus.uz && docker compose exec backend python manage.py createsuperuser
+```
+
+Skript biror joyda to'xtasa, sababini aytadi. Uni tuzatib, skriptni qayta ishga tushirish xavfsiz.
+
+Yangilash:
+
+```bash
+cd /var/www/cloudnexus.uz && git pull && bash ops/server.sh
+```
+
+Saytni internetdan olib qo'yish (konteynerlar va baza joyida qoladi, qaytarish uchun skriptni qayta ishga tushiring):
+
+```bash
+sudo rm /etc/nginx/sites-enabled/cloudnexus.uz && sudo systemctl reload nginx
+```
+
+Konteynerlarni ham o'chirmoqchi bo'lsangiz, avval zaxira oling: serverdagi avtomatik tozalash ishlatilmayotgan bazani o'chirib yuborishi mumkin.
+
+### Zaxira
 
 Bazadan zaxira nusxa olish:
 

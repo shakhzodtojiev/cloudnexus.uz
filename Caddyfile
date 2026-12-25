@@ -1,3 +1,10 @@
+{
+	servers {
+		# Oldida nginx tursa (docker-compose.nginx.yml), so'rov HTTPS ekanini u aytadi. Boshqa payt hech kimga ishonilmaydi.
+		trusted_proxies static {$TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
 # SITE_URL "https://" bilan boshlansa, Caddy sertifikatni o'zi oladi va yangilaydi.
 {$SITE_URL} {
 	encode zstd gzip

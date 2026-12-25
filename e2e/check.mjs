@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { setTimeout } from "node:timers/promises";
 
 const PORT = process.env.E2E_PORT ?? "8099";
 const SITE = `http://localhost:${PORT}`;
@@ -15,6 +16,7 @@ const env = {
   SITE_URL: SITE,
   HTTP_PORT: PORT,
   HTTPS_PORT: String(Number(PORT) + 1),
+  PROXY_PORT: PORT,
   SECRET_KEY: randomBytes(32).toString("hex"),
   POSTGRES_PASSWORD: randomBytes(32).toString("hex"),
   // Sinov arizalari haqiqiy chatga ketmasligi uchun.
@@ -131,6 +133,43 @@ print(*Lead.objects.values_list("name", "contact", "message", "notified"))
 `);
     assert.equal(saved, "('Oʻtkir', '+998 90 111 22 33', 'Server kerak', False)");
   },
+
+  // Oxirgi tekshiruv: Caddy'ni nginx rejimiga o'tkazadi.
+  async "HTTPS belgisiga faqat nginx rejimida ishoniladi"() {
+    django(`
+from django.contrib.auth.models import User
+User.objects.create_superuser("admin", password="sinov-paroli")
+`);
+    // nginx Caddy'ga oddiy HTTP bilan ulanadi, asl sxemani esa shu sarlavhada aytadi.
+    const https = { "X-Forwarded-Proto": "https" };
+    const login = async () => {
+      const form = await fetch(`${SITE}/admin/login/`, { headers: https });
+      const token = (await form.text()).match(/name="csrfmiddlewaretoken" value="([^"]+)"/)[1];
+      const response = await fetch(`${SITE}/admin/login/`, {
+        method: "POST",
+        headers: {
+          ...https,
+          Origin: SITE.replace("http:", "https:"),
+          Cookie: form.headers.getSetCookie()[0].split(";")[0],
+        },
+        body: new URLSearchParams({
+          csrfmiddlewaretoken: token,
+          username: "admin",
+          password: "sinov-paroli",
+        }),
+        redirect: "manual",
+      });
+      return response.status;
+    };
+    assert.equal(await login(), 403, "oddiy rejimda tashqi sarlavhaga ishonildi");
+
+    const files = ["-f", "docker-compose.yml", "-f", "docker-compose.nginx.yml"];
+    compose(...files, "up", "--detach", "--no-deps", "--wait", "caddy");
+    // Almashgan konteynerga eski ulanish orqali so'rov ketmasligi uchun.
+    await setTimeout(100);
+    assert.equal(await login(), 302, "nginx orqali admin panelga kirib bo'lmadi");
+    await page("/");
+  },
 };
 
 let failed = 0;
@@ -142,7 +181,7 @@ try {
       console.log(`ok    ${name}`);
     } catch (error) {
       failed += 1;
-      console.log(`XATO  ${name}\n      ${error.message}`);
+      console.log(`XATO  ${name}\n      ${error.message}`, error.cause ?? "");
     }
   }
   if (failed) console.log(compose("logs", "--tail", "40"));

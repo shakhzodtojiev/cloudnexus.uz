@@ -219,6 +219,7 @@ __marimo__/
 
 # Cloud Nexus
 backend/staticfiles/
+/acme/
 # Zaxira nusxada mijozlar ma'lumoti bor
 *.dump
 .superpowers/

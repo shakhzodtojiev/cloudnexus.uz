@@ -14,7 +14,8 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-cache
 
-COPY . .
+# Fayllar serverda faqat egasiga ochiq bo'lsa ham (umask 077), quyidagi "app" foydalanuvchisi ularni o'qiy oladi.
+COPY --chmod=755 . .
 # collectstatic bazaga ulanmaydi, sirlar shunchaki bo'sh bo'lmasligi kerak.
 RUN SECRET_KEY=build POSTGRES_PASSWORD=build python manage.py collectstatic --noinput
 
