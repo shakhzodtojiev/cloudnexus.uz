@@ -4,72 +4,74 @@
 
 **Goal:** Cloud Nexus kompaniya sayti va blogi: xizmatlar, maqolalar, ariza formasi va Telegram xabarnomasi.
 
-**Architecture:** Bitta Django loyihasi, uchta app: `pages` (bosh sahifa, xizmatlar, biz haqimizda, sayt sozlamalari), `blog` (maqola, teg, qidiruv), `leads` (ariza, Telegram). Server tomonda chiziladigan shablonlar, bitta CSS fayl, JS'siz.
+**Architecture:** `backend/` — Django: admin panel va ichki JSON API. `frontend/` — Next.js: sayt yuzi, ma'lumotni server tomonda API'dan oladi. Caddy ikkalasini bitta domenga birlashtiradi; hammasi bitta `docker-compose.yml` da.
 
-**Tech Stack:** Python 3.13, Django 6.1, SQLite, markdown + nh3, whitenoise, gunicorn, uv.
+**Tech Stack:** Python 3.13, Django 6.1, Django REST Framework, PostgreSQL 18, Next.js 16 (App Router, TypeScript), Caddy 2, Docker Compose.
 
 **Spec:** docs/superpowers/specs/2026-12-25-sayt-va-blog-design.md
 
 ## Global Constraints
 
-- Interfeys matni o'zbek tilida (lotin), `{% translate %}` / `gettext_lazy` ichida.
-- Sirlar faqat muhit o'zgaruvchilarida; `.env` va baza commit qilinmaydi.
+- Interfeys matni o'zbek tilida (lotin), frontendda bitta faylda: `frontend/lib/uz.ts`.
+- Sirlar faqat muhit o'zgaruvchilarida; `.env` commit qilinmaydi.
 - To'qilgan mijoz, raqam, sharh yoki aloqa ma'lumoti yo'q. Kiritilmagan ma'lumot ko'rsatilmaydi.
-- Ro'yxatdan o'tish, to'lov, izoh, forum yo'q.
+- API tashqariga ochilmaydi. Ro'yxatdan o'tish, to'lov, izoh, forum yo'q.
 
 ## Review Focus
 
-1. Qidiruvda o' / oʻ / o‘ va katta-kichik harf (kirill ham) farq qilmasligi kerak (Task 2).
-2. Telegram o'chiq, sekin yoki sozlanmagan bo'lsa ham ariza saqlanadi va mijoz tasdiq ko'radi (Task 3).
-3. Kirillcha yoki bir xil sarlavhali maqola saqlanadi va ochiladi: slug bo'sh yoki takror bo'lmaydi (Task 2).
-4. Bo'sh baza: har bir sahifa 200 qaytaradi, bo'sh bo'lim ko'rinmaydi (Task 1, 2).
-5. Maqoladagi `<script>` bajarilmaydi (Task 2).
+1. Qidiruvda o' / oʻ / o‘ va katta-kichik harf (kirill ham) farq qilmasligi kerak (Task 1).
+2. Telegram o'chiq, sekin yoki sozlanmagan bo'lsa ham ariza saqlanadi va mijoz tasdiq ko'radi (Task 2).
+3. Kirillcha yoki bir xil sarlavhali maqola saqlanadi va ochiladi (Task 1).
+4. Bo'sh baza: har bir sahifa 200 qaytaradi, bo'sh bo'lim ko'rinmaydi (Task 3).
+5. Maqoladagi `<script>` bajarilmaydi (Task 1).
 
 ---
 
-### Task 1: Loyiha asosi va sahifalar
+### Task 1: Backend: kontent, admin, API
 
-**Files:** Create `pyproject.toml`, `manage.py`, `config/{settings,urls,wsgi}.py`, `pages/{models,admin,views,urls,context_processors}.py`, `templates/base.html`, `templates/pages/*.html`, `static/css/site.css`, `.env.example`; Test `pages/tests.py`
+**Files:** `backend/{pyproject.toml,manage.py}`, `backend/config/{settings,urls,wsgi,text}.py`, `backend/content/{models,admin,serializers,views,urls,tests}.py`
 
-**Interfaces — Produces:**
-- `config.text.normalize(text: str) -> str`, `unique_slug(instance, source: str, fallback: str) -> str`, `render_markdown(text: str) -> SafeString`
-- `Service(title, slug, summary, body, order, is_published)`, `get_absolute_url()`; `Service.objects.published()`
-- `SiteSettings.load() -> SiteSettings` (yagona qator: `about, email, phone, telegram, address`)
-- Shablon konteksti: `site`, `has_services`. URL nomlari: `home`, `services`, `service`, `about`
+**Produces (API, JSON):**
+- `GET /api/site/` → `{about_html, email, phone, telegram, address, has_services}`
+- `GET /api/services/` → `[{title, slug, summary}]`; `GET /api/services/<slug>/` → `+ body_html`
+- `GET /api/posts/?q=&tag=&page=` → `{count, page, pages, results: [{title, slug, summary, published_at, tags: [{name, slug}]}]}`; `GET /api/posts/<slug>/` → `+ body_html, updated_at`
+- `GET /api/tags/` → faqat chop etilgan maqolasi bor teglar
+- `config.text`: `normalize(text) -> str`, `unique_slug(instance, source, fallback) -> str`, `render_markdown(text) -> str`
 
-- [ ] **Step 1: Testlar.** `test_empty_site_pages_return_200` (`/`, `/xizmatlar/`, `/biz-haqimizda/`); `test_home_hides_services_when_none`; `test_unpublished_service_is_404_and_not_listed`; `test_contact_details_shown_only_when_filled`; `test_settings_is_singleton`
-- [ ] **Step 2:** `uv run manage.py test pages` — FAIL
-- [ ] **Step 3:** Modellar, view'lar va shablonlar. `DEBUG` standart holatda `False`; `SECRET_KEY` yo'q va `DEBUG` o'chiq bo'lsa `ImproperlyConfigured`.
-- [ ] **Step 4:** `uv run manage.py test pages` — PASS
+- [ ] **Step 1: Testlar.** `test_empty_database`; `test_unpublished_service_hidden`; `test_draft_and_future_posts_hidden`; `test_search_ignores_apostrophe_and_case`; `test_cyrillic_and_duplicate_titles_get_unique_slugs`; `test_script_in_body_is_removed`; `test_tag_filter`; `test_bad_page_number_is_clamped`; `test_site_settings_singleton`; `test_admin_preview_of_draft`
+- [ ] **Step 2:** `uv run manage.py test content` — FAIL
+- [ ] **Step 3:** Implementatsiya; `SECRET_KEY` yo'q bo'lsa `ImproperlyConfigured`; sahifada 10 ta maqola.
+- [ ] **Step 4:** `uv run manage.py test content` — PASS
 - [ ] **Step 5:** Commit
 
-### Task 2: Blog
+### Task 2: Backend: ariza va Telegram
 
-**Files:** Create `blog/{models,admin,views,urls,sitemaps}.py`, `templates/blog/*.html`; Modify `config/urls.py`, `pages/views.py` (so'nggi 3 maqola); Test `blog/tests.py`
+**Files:** `backend/leads/{models,admin,serializers,telegram,views,urls,tests}.py`
 
-**Interfaces — Consumes:** `config.text`. **Produces:** `Tag(name, slug)`, `Post(title, slug, summary, body, tags, is_published, published_at, search_text)`, `Post.objects.published()`, `Post.objects.search(q: str)`. URL: `blog`, `tag`, `post`, `/sitemap.xml`, `/robots.txt`
+**Produces:** `POST /api/leads/` `{name, contact, message}` → 201 `{}` yoki 400 `{field: [xato]}`; `telegram.notify(lead) -> bool` (exception tashlamaydi, timeout 5 s); muhit: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
 
-- [ ] **Step 1: Testlar.** `test_draft_and_future_posts_hidden` (404, ro'yxat va sitemap'da yo'q); `test_staff_can_preview_draft`; `test_search_ignores_apostrophe_and_case` (`o'zbek`, `oʻzbek`, `O‘ZBEK`, `ҚИДИРУВ`); `test_cyrillic_and_duplicate_titles_get_unique_slugs`; `test_script_in_body_is_removed`; `test_tag_page_filters`; `test_bad_page_number_does_not_500`; `test_home_shows_latest_posts`
-- [ ] **Step 2:** `uv run manage.py test blog` — FAIL
-- [ ] **Step 3:** Implementatsiya. `search_text` = `normalize(title + summary + body)`, `save()` ichida; sahifada 10 ta maqola.
-- [ ] **Step 4:** `uv run manage.py test` — PASS
-- [ ] **Step 5:** Commit
-
-### Task 3: Ariza va Telegram
-
-**Files:** Create `leads/{models,forms,telegram,admin,views,urls}.py`, `templates/leads/*.html`; Test `leads/tests.py`
-
-**Interfaces — Produces:** `Lead(name, contact, message, created_at, notified)`; `telegram.notify(lead: Lead) -> bool` (hech qachon exception tashlamaydi, timeout 5 s); URL: `contact`, `contact_done`; muhit: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
-
-- [ ] **Step 1: Testlar.** `test_valid_lead_saved_notified_and_redirected`; `test_lead_saved_when_telegram_fails` (URLError, `ok: false`, sozlanmagan); `test_notify_sends_plain_text_payload`; `test_honeypot_not_saved`; `test_missing_contact_shows_error_and_keeps_input`; `test_token_not_logged_on_failure`
+- [ ] **Step 1: Testlar.** `test_lead_saved_and_notified`; `test_lead_saved_when_telegram_fails`; `test_notify_sends_plain_text`; `test_missing_contact_is_400`; `test_token_not_logged_on_failure`
 - [ ] **Step 2:** `uv run manage.py test leads` — FAIL
 - [ ] **Step 3:** Implementatsiya. Admin: arizalar faqat o'qiladi, "Telegram'ga qayta yuborish" amali bor.
 - [ ] **Step 4:** `uv run manage.py test` — PASS
 - [ ] **Step 5:** Commit
 
-### Task 4: Production tekshiruvi va README
+### Task 3: Frontend
 
-- [ ] **Step 1:** README: lokal ishga tushirish, muhit o'zgaruvchilari, Telegram sozlash, serverga joylash.
-- [ ] **Step 2:** `DEBUG=0` bilan gunicorn; `check --deploy`; CSS va barcha sahifalar 200, noma'lum manzil 404.
-- [ ] **Step 3:** Brauzerda kompyuter va telefon o'lchamida ko'rish, ariza yuborish, admin orqali maqola qo'shish.
+**Files:** `frontend/lib/{api,uz,date}.ts`, `frontend/app/**`, `frontend/app/globals.css`
+
+**Consumes:** Task 1 va 2 API'si, `API_URL`, `SITE_URL`. **Produces:** `/`, `/xizmatlar`, `/xizmatlar/[slug]`, `/blog`, `/blog/[slug]`, `/biz-haqimizda`, `/boglanish`, `/sitemap.xml`, `/robots.txt`
+
+- [ ] **Step 1:** Next.js loyihasi, dizayn (o'zimizda saqlanadigan shriftlar), sahifalar.
+- [ ] **Step 2:** Forma: server action, yashirin honeypot maydoni, xatoda kiritilgan matn saqlanadi, API o'chiq bo'lsa tushunarli xato.
+- [ ] **Step 3:** `npm run build` va `tsc --noEmit` — xatosiz
 - [ ] **Step 4:** Commit
+
+### Task 4: Docker va to'liq tekshiruv
+
+**Files:** `docker-compose.yml`, `Caddyfile`, `backend/Dockerfile`, `frontend/Dockerfile`, `.env.example`, `README.md`, `e2e/check.mjs`
+
+- [ ] **Step 1:** `docker compose up --build` — to'rtta konteyner ishlaydi, migratsiya avtomatik.
+- [ ] **Step 2:** `e2e/check.mjs`: bo'sh bazada hamma sahifa 200 va bo'sh bo'lim yo'q; kontent bilan qidiruv, teg, maqola; ariza bazaga tushadi; noma'lum manzil 404; `/api/` tashqaridan ochilmaydi.
+- [ ] **Step 3:** Skrinshot: kompyuter va telefon.
+- [ ] **Step 4:** README va commit

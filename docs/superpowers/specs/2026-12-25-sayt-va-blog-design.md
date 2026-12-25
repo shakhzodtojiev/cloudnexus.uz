@@ -41,14 +41,23 @@ rus va ingliz tarjimalari.
 - Hali yo'q xizmat tayyordek ko'rsatilmaydi.
 - To'qilgan mijozlar, raqamlar, sharhlar yoki aloqa ma'lumotlari qo'yilmaydi.
 
+## Texnologiya (egasi tanladi, 2026-12-25)
+
+Django, Next.js, PostgreSQL, Docker.
+
+```
+brauzer -> Caddy (80/443) -> /admin, /static -> Django (admin panel, API) -> PostgreSQL
+                          -> qolgan hammasi  -> Next.js -> Django API (ichki tarmoq)
+```
+
 ## Yondashuvlar
 
-- **Django (tanlandi).** Admin paneli tayyor; hamjamiyat va shaxsiy kabinet
-  keyin shu asosga qo'shiladi. Evaziga server kerak bo'ladi.
-- **Statik sayt generatori.** Arzon va tez, lekin admin panel yo'q va keyingi
-  bosqichlarda qayta yozishga to'g'ri keladi.
-- **FastAPI va alohida frontend.** Moslashuvchan, lekin admin, forma va
-  shablonlarni qo'lda qurish kerak; bu bosqich uchun ortiqcha.
+- **Django API + Next.js + PostgreSQL (tanlandi).** Admin paneli tayyor, sayt
+  yuzi Next.js'da; hamjamiyat va shaxsiy kabinet shu asosga qo'shiladi.
+  Evaziga ikkita dastur va to'rtta konteyner yuritiladi.
+- **Faqat Django shablonlari.** Soddaroq, lekin interaktiv kabinet uchun keyin
+  frontend baribir kerak bo'ladi.
+- **Statik sayt generatori.** Arzon, lekin admin panel yo'q.
 
 ## Ijrochining taxminlari (egasi o'zgartirishi mumkin)
 
@@ -56,5 +65,7 @@ rus va ingliz tarjimalari.
   bosh sahifada avval xizmatlar va ariza, keyin so'nggi maqolalar turadi.
   Xizmat kiritilmagan bo'lsa, u bo'lim ko'rinmaydi va blog oldinga chiqadi.
 - Sirlar (Django kaliti, Telegram tokeni) faqat muhit o'zgaruvchilarida; repo ochiq.
-- Hosting joyi hali tanlanmagan; bu bosqichda sayt lokal ishga tushadi va
-  serverga joylashga tayyor bo'ladi.
+- Hosting joyi hali tanlanmagan; bu bosqichda hammasi `docker compose up`
+  bilan ishga tushadi va shu fayl serverda ham ishlaydi.
+- API internetga ochilmaydi: unga faqat Next.js ichki tarmoq orqali murojaat qiladi.
+  Ariza formasi Next.js server action orqali yuboriladi.
